@@ -1,0 +1,50 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // Entity Validations
+    function isValidRegistrations(data) {
+      return data.keys().hasAll(['data']) && data.data is map;
+    }
+
+    function isValidResults(data) {
+      return data.keys().hasAll(['data']) && data.data is map;
+    }
+
+    function isValidPointsConfig(data) {
+      return data.individu is list && data.relay is list && data.tarikTali is list;
+    }
+
+    function isValidEventLimits(data) {
+      return data.maxIndividual is int && data.maxRelay is int;
+    }
+
+    // App Data matching
+    match /appData/{docId} {
+      // Allow read for everyone to see results and registrations
+      allow get: if true;
+      
+      // Allow write if document ID is valid and schema match
+      // Note: No auth check because password was removed by user request
+      allow create, update: if (
+        (docId == 'registrations' && isValidRegistrations(incoming())) ||
+        (docId == 'results' && isValidResults(incoming())) ||
+        (docId == 'pointsConfig' && isValidPointsConfig(incoming())) ||
+        (docId == 'eventLimits' && isValidEventLimits(incoming()))
+      );
+      
+      allow delete: if false; // Prevention of accidental full wipe through direct DB access
+    }
+  }
+}

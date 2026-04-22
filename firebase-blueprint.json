@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "Registrations": {
+      "title": "Registrations",
+      "description": "Collection of all student registrations for events",
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "description": "Keyed by eventKey (eventId_year_gender), value is array of Participants"
+        }
+      },
+      "required": ["data"]
+    },
+    "Results": {
+      "title": "Results",
+      "description": "Collection of all event results",
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "description": "Keyed by eventKey (eventId_year_gender), value is array of WinnerProfiles"
+        }
+      },
+      "required": ["data"]
+    },
+    "PointsConfig": {
+      "title": "Points Configuration",
+      "description": "Scoring system for different event types",
+      "type": "object",
+      "properties": {
+        "individu": { "type": "array", "items": { "type": "number" } },
+        "relay": { "type": "array", "items": { "type": "number" } },
+        "tarikTali": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "EventLimits": {
+      "title": "Event Limits",
+      "description": "Constraints on how many events a student can participate in",
+      "type": "object",
+      "properties": {
+        "maxIndividual": { "type": "number" },
+        "maxRelay": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "appData/registrations": {
+      "schema": "Registrations",
+      "description": "Stores participant registration data"
+    },
+    "appData/results": {
+      "schema": "Results",
+      "description": "Stores official event results"
+    },
+    "appData/pointsConfig": {
+      "schema": "PointsConfig",
+      "description": "Global points configuration"
+    },
+    "appData/eventLimits": {
+      "schema": "EventLimits",
+      "description": "Global event limit constraints"
+    }
+  }
+}
